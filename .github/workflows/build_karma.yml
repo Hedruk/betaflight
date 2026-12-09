@@ -5,130 +5,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 4.5.1
       - name: Install Build Tools
         run: sudo apt-get update && sudo apt-get install -y make git python3 curl bzip2 xz-utils
       - name: Install Official ARM SDK
         run: make arm_sdk_install
-      - name: Fix AT32 SPI Reset Bug and Patch BMI323
+      - name: Add BMI323 Support via BMI270 Driver
         run: |
           python3 -c '
-          p_spi = "src/platform/AT32/bus_spi_at32bsp.c"
-          s_spi = open(p_spi).read()
-          assert "RCC_ResetCmd(spi->rcc, ENABLE);" in s_spi
-          s_spi = s_spi.replace("RCC_ResetCmd(spi->rcc, ENABLE);", "RCC_ResetCmd(spi->rcc, DISABLE);")
-          open(p_spi, "w").write(s_spi)
-
-          p = "src/main/drivers/accgyro/accgyro_spi_bmi423.c"
+          p = "src/main/drivers/accgyro/accgyro_spi_bmi270.c"
           s = open(p).read()
-          reps = [
-              ("#define BMI423_CHIP_ID 0xAB", "#define BMI423_CHIP_ID 0x43"),
-              ("#define BMI423_READ_DUMMY_BYTES 2", "#define BMI423_READ_DUMMY_BYTES 1"),
-              ("BMI423_REG_ACC_CONF = 0x26", "BMI423_REG_ACC_CONF = 0x20"),
-              ("BMI423_REG_GYR_CONF = 0x27", "BMI423_REG_GYR_CONF = 0x21"),
-              ("BMI423_REG_IO_INT_CTRL = 0x33", "BMI423_REG_IO_INT_CTRL = 0x38"),
-              ("BMI423_REG_INT_CONF = 0x34", "BMI423_REG_INT_CONF = 0x39"),
-              ("BMI423_REG_INT_MAP_HW = 0x35", "BMI423_REG_INT_MAP_HW = 0x3B"),
-              ("BMI423_REG_LEG_ACC_DATA_X = 0x56", "BMI423_REG_LEG_ACC_DATA_X = 0x03"),
-              ("BMI423_REG_LEG_GYR_DATA_X = 0x59", "BMI423_REG_LEG_GYR_DATA_X = 0x06"),
-              ("BMI423_VAL_ACC_CONF = 0xE03B", "BMI423_VAL_ACC_CONF = 0x403B"),
-              ("BMI423_VAL_GYR_CONF_BASE = 0xE04E", "BMI423_VAL_GYR_CONF_BASE = 0x404E"),
-              ("BMI423_VAL_INT_MAP_HW = 0x0004", "BMI423_VAL_INT_MAP_HW = 0x0400"),
-              ("(uint8_t)chipId == BMI423_CHIP_ID", "((uint8_t)chipId == 0x43 || (uint8_t)(chipId >> 8) == 0x43)"),
-              ("const uint16_t filterConfig = bmi423FilterConfig(gyro->hardware_lpf);", "(void)bmi423FilterConfig;"),
-              ("bmi423RegisterWrite(dev, BMI423_REG_LEGACY_CONF, BMI423_VAL_LEGACY_CONF, 1);", ""),
-              ("bmi423RegisterWrite(dev, BMI423_REG_FILTER_CONF, filterConfig, 1);", "")
-          ]
-          for a, b in reps:
-              assert a in s, f"Not found: {a}"
-              s = s.replace(a, b)
+          s = s.replace("BMI270_CHIP_ID 0x24", "BMI270_CHIP_ID 0x43")
           open(p, "w").write(s)
           '
-      - name: Create Clean KARMAF435V1G Config
-        run: |
-          make configs
-          mkdir -p src/config/configs/KRMA/KARMAF435V1G
-          python3 -c '
-          base = open("src/config/configs/DAKE/DAKEFPVF435HD/config.h").read()
-          sys_lines = [l for l in base.splitlines() if any(k in l for k in ["HSE", "DMA", "USE_SPI"])]
-          cfg = """#pragma once
-          #define FC_TARGET_MCU AT32F435G
-          #define BOARD_NAME KARMAF435V1G
-          #define MANUFACTURER_ID KRMA
-          """ + "\n".join(sys_lines) + """
-          #define USE_ACC
-          #define USE_ACC_SPI_BMI423
-          #define USE_GYRO
-          #define USE_GYRO_SPI_BMI423
-          #define USE_ACCGYRO_BMI423
-          #define USE_BARO
-          #define USE_BARO_DPS310
-          #define USE_MAX7456
-          #define USE_SDCARD
-          #define BEEPER_PIN PB11
-          #define MOTOR1_PIN PC8
-          #define MOTOR2_PIN PC9
-          #define MOTOR3_PIN PA8
-          #define MOTOR4_PIN PA9
-          #define SERVO1_PIN PB15
-          #define SERVO2_PIN PB10
-          #define UART1_TX_PIN PB6
-          #define UART2_TX_PIN PA2
-          #define UART3_TX_PIN PC10
-          #define UART5_TX_PIN PC12
-          #define UART6_TX_PIN PC6
-          #define UART1_RX_PIN PB7
-          #define UART2_RX_PIN PA3
-          #define UART3_RX_PIN PC11
-          #define UART4_RX_PIN PA1
-          #define UART5_RX_PIN PD2
-          #define UART6_RX_PIN PC7
-          #define I2C1_SCL_PIN PB8
-          #define I2C1_SDA_PIN PB9
-          #define LED0_PIN PB0
-          #define SPI1_SCK_PIN PA5
-          #define SPI2_SCK_PIN PB13
-          #define SPI3_SCK_PIN PB3
-          #define SPI1_SDI_PIN PA6
-          #define SPI2_SDI_PIN PC2
-          #define SPI3_SDI_PIN PB4
-          #define SPI1_SDO_PIN PA7
-          #define SPI2_SDO_PIN PC3
-          #define SPI3_SDO_PIN PB5
-          #define CAMERA_CONTROL_PIN PA10
-          #define ADC_VBAT_PIN PC1
-          #define ADC_RSSI_PIN PC0
-          #define ADC_CURR_PIN PB1
-          #define SDCARD_CS_PIN PB12
-          #define PINIO1_PIN PB14
-          #define PINIO2_PIN PA15
-          #define PINIO3_PIN PA0
-          #define MAX7456_SPI_CS_PIN PC14
-          #define GYRO_1_EXTI_PIN PC4
-          #define GYRO_1_CS_PIN PA4
-          #define USE_SDCARD_SPI
-          #define SDCARD_SPI_INSTANCE SPI2
-          #define MAX7456_SPI_INSTANCE SPI3
-          #define GYRO_1_SPI_INSTANCE SPI1
-          #define DEFAULT_OSD_DISPLAYPORT_DEVICE OSD_DISPLAYPORT_DEVICE_MAX7456
-          #define DEFAULT_BLACKBOX_DEVICE BLACKBOX_DEVICE_SDCARD
-          #define DEFAULT_CURRENT_METER_SOURCE CURRENT_METER_ADC
-          #define DEFAULT_VOLTAGE_METER_SOURCE VOLTAGE_METER_ADC
-          #define DEFAULT_VOLTAGE_METER_SCALE 221
-          #define DEFAULT_CURRENT_METER_SCALE 75
-          #define DEFAULT_CURRENT_METER_OFFSET 1780
-          #define BEEPER_INVERTED
-          #define BARO_I2C_INSTANCE I2CDEV_1
-          #define PINIO1_CONFIG 129
-          #define PINIO2_CONFIG 129
-          #define PINIO2_BOX 40
-          """
-          open("src/config/configs/KRMA/KARMAF435V1G/config.h", "w").write(cfg)
-          '
-      - name: Compile Firmware
-        run: make KARMAF435V1G
+      - name: Compile Stable Betaflight 4.5.1
+        run: make AT32F435G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI270 -DUSE_MAX7456 -DUSE_BARO_DPS310 -DUSE_SDCARD -DUSE_SDCARD_SPI"
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
-
