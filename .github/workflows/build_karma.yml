@@ -143,12 +143,11 @@ jobs:
           """
           open("src/main/drivers/accgyro/accgyro_spi_bmi160.c", "w").write(code)
           '
-      - name: Compile Betaflight 4.5.1 for DAKEFPVF435HD Clean SPI
+      - name: Compile Betaflight 4.5.1 for DAKEFPVF435HD
         run: |
           make configs
           cp -r src/config/configs/DAKE/DAKEFPVF435HD src/config/configs/
           sed -i '/PREINIT\|SPI1_\|SPI2_\|SPI3_\|GYRO_1_\|MAX7456_SPI/d' src/config/configs/DAKEFPVF435HD/config.h
-          sed -i 's/\bPA4\b/NONE/g; s/\bPA5\b/NONE/g; s/\bPA6\b/NONE/g; s/\bPA7\b/NONE/g; s/\bPC14\b/NONE/g; s/\bPC4\b/NONE/g' src/config/configs/DAKEFPVF435HD/config.h
           cat << 'EOF' >> src/config/configs/DAKEFPVF435HD/config.h
           #define USE_ACCGYRO_BMI160
           #define SPI1_SCK_PIN PA5
@@ -172,4 +171,3 @@ jobs:
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
-
