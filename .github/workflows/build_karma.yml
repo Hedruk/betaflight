@@ -50,12 +50,13 @@ jobs:
             '#define USE_SPI_DEVICE_1' \
             '#define USE_SPI_DEVICE_2' \
             '#define USE_SPI_DEVICE_3' \
-            '#define SPI1_TX_DMA_OPT -2' \
-            '#define SPI1_RX_DMA_OPT -2' \
-            '#define SPI2_TX_DMA_OPT -2' \
-            '#define SPI2_RX_DMA_OPT -2' \
-            '#define SPI3_TX_DMA_OPT -2' \
-            '#define SPI3_RX_DMA_OPT -2' \
+            '#define USE_SPI_DMA_ENABLE_LATE' \
+            '#define SPI1_TX_DMA_OPT 0' \
+            '#define SPI1_RX_DMA_OPT 1' \
+            '#define SPI2_TX_DMA_OPT 2' \
+            '#define SPI2_RX_DMA_OPT 3' \
+            '#define SPI3_TX_DMA_OPT 4' \
+            '#define SPI3_RX_DMA_OPT 5' \
             '#define USE_ACC' \
             '#define USE_ACC_SPI_BMI423' \
             '#define USE_GYRO' \
@@ -129,4 +130,3 @@ jobs:
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
-
