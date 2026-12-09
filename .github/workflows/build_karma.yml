@@ -9,9 +9,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y make git python3 curl bzip2 xz-utils
       - name: Install Official ARM SDK
         run: make arm_sdk_install
-      - name: Patch BMI423 Driver for BMI323
+      - name: Fix AT32 SPI Reset Bug and Patch BMI323
         run: |
           python3 -c '
+          p_spi = "src/platform/AT32/bus_spi_at32bsp.c"
+          s_spi = open(p_spi).read()
+          assert "RCC_ResetCmd(spi->rcc, ENABLE);" in s_spi
+          s_spi = s_spi.replace("RCC_ResetCmd(spi->rcc, ENABLE);", "RCC_ResetCmd(spi->rcc, DISABLE);")
+          open(p_spi, "w").write(s_spi)
+
           p = "src/main/drivers/accgyro/accgyro_spi_bmi423.c"
           s = open(p).read()
           reps = [
@@ -125,3 +131,4 @@ jobs:
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
+
