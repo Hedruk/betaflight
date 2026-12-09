@@ -22,3 +22,4 @@ jobs:
         with:
           name: KARMAF435V1G-firmware
           path: obj/*.hex
+
