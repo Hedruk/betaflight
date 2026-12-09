@@ -38,6 +38,7 @@ jobs:
           '
       - name: Create KARMAF435V1G Config
         run: |
+          make configs
           mkdir -p src/config/configs/KRMA/KARMAF435V1G
           printf '%s\n' \
             '#pragma once' \
@@ -118,3 +119,4 @@ jobs:
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
+
