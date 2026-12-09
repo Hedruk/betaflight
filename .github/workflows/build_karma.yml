@@ -39,12 +39,10 @@ jobs:
       - name: Create Clean KARMAF435V1G Config
         run: |
           make configs
-          BASE="src/config/configs/DAKE/DAKEFPVF435HD/config.h"
           mkdir -p src/config/configs/KRMA/KARMAF435V1G
           python3 -c '
           base = open("src/config/configs/DAKE/DAKEFPVF435HD/config.h").read()
-          sys_lines = [l for l in base.splitlines() if any(k in l for k in ["HSE", "DMA", "TIMER_PIN_MAPPING", "USE_SPI"])]
-          print("EXTRACTED SYS LINES:\n" + "\n".join(sys_lines))
+          sys_lines = [l for l in base.splitlines() if any(k in l for k in ["HSE", "DMA", "USE_SPI"])]
           cfg = """#pragma once
           #define FC_TARGET_MCU AT32F435G
           #define BOARD_NAME KARMAF435V1G
@@ -125,3 +123,4 @@ jobs:
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
+
