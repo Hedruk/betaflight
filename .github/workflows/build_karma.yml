@@ -6,10 +6,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install ARM Toolchain
-        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi make git python3
-      - name: Create Board Config
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi make git python3 curl
+      - name: Prepare Configs
         run: |
-          rm -rf config
+          make configs || true
           mkdir -p config/configs/KARMAF435V1G
           printf '%s\n' \
             '#pragma once' \
@@ -82,7 +82,7 @@ jobs:
             '#define PINIO2_BOX 40' \
             > config/configs/KARMAF435V1G/config.h
       - name: Compile Firmware
-        run: make TARGET=KARMAF435V1G CONFIG_DIR=config EXTRA_FLAGS="-DUSE_ACCGYRO_BMI323 -DUSE_ACC_SPI_BMI323 -DUSE_GYRO_SPI_BMI323"
+        run: make KARMAF435V1G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI323 -DUSE_ACC_SPI_BMI323 -DUSE_GYRO_SPI_BMI323"
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
