@@ -4,7 +4,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install ARM Toolchain
         run: |
           sudo apt-get update
@@ -12,14 +12,14 @@ jobs:
       - name: Add Board Config
         run: |
           git clone https://github.com config_repo
+          rm -rf src/config
           mkdir -p src/config/configs
           cp -r config_repo/configs/KARMAF435V1G src/config/configs/
       - name: Compile Firmware
         run: |
           make TARGET=KARMAF435V1G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI323 -DUSE_ACC_SPI_BMI323 -DUSE_GYRO_SPI_BMI323"
       - name: Upload HEX
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: KARMAF435V1G-firmware
           path: obj/*.hex
-
