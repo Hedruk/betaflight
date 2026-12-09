@@ -36,9 +36,10 @@ jobs:
           open(p, "w").write(s)
           '
       - name: Compile Firmware
-        run: make AT32F435G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI423"
+        run: make AT32F435G
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
+
