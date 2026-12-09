@@ -46,6 +46,10 @@ jobs:
             '#define BOARD_NAME KARMAF435V1G' \
             '#define MANUFACTURER_ID KRMA' \
             '#define SYSTEM_HSE_MHZ 8' \
+            '#define USE_SPI' \
+            '#define USE_SPI_DEVICE_1' \
+            '#define USE_SPI_DEVICE_2' \
+            '#define USE_SPI_DEVICE_3' \
             '#define USE_ACC' \
             '#define USE_ACC_SPI_BMI423' \
             '#define USE_GYRO' \
@@ -119,5 +123,3 @@ jobs:
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
-
-
