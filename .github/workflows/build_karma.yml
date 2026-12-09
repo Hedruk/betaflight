@@ -48,14 +48,18 @@ jobs:
 
           uint8_t bmi160Detect(const extDevice_t *dev)
           {
-              IOLo(dev->busType_u.spi.csnPin);
-              delay(1);
-              IOHi(dev->busType_u.spi.csnPin);
-              delay(2);
-              (void)bmi323ReadReg(dev, 0x00);
-              uint16_t id = bmi323ReadReg(dev, 0x00);
-              if ((id & 0xFF) == 0x43 || (id >> 8) == 0x43) {
-                  return BMI_160_SPI;
+              spiSetClkDivisor(dev, spiCalculateDivider(1000000));
+              for (int mode = 0; mode < 2; mode++) {
+                  ((extDevice_t *)dev)->busType_u.spi.leadingEdge = (mode == 1);
+                  IOLo(dev->busType_u.spi.csnPin);
+                  delay(2);
+                  IOHi(dev->busType_u.spi.csnPin);
+                  delay(5);
+                  (void)bmi323ReadReg(dev, 0x00);
+                  uint16_t id = bmi323ReadReg(dev, 0x00);
+                  if ((id & 0xFF) == 0x43 || (id >> 8) == 0x43) {
+                      return BMI_160_SPI;
+                  }
               }
               return MPU_NONE;
           }
@@ -139,12 +143,15 @@ jobs:
           """
           open("src/main/drivers/accgyro/accgyro_spi_bmi160.c", "w").write(code)
           '
-      - name: Compile Betaflight 4.5.1 with Exact KARMA SPI Pins
+      - name: Compile Betaflight 4.5.1 for NEUTRONRCF435AIO
         run: |
           make configs
-          cp -r src/config/configs/DAKE/DAKEFPVF435HD src/config/configs/
-          sed -i '/PREINIT\|SPI1_\|SPI2_\|SPI3_\|GYRO_1_\|MAX7456_SPI/d' src/config/configs/DAKEFPVF435HD/config.h
-          cat << 'EOF' >> src/config/configs/DAKEFPVF435HD/config.h
+          BASE=$(find src/config/configs -name "config.h" | grep -i "NEUTRONRCF435" | head -n 1)
+          echo "Using base: $BASE"
+          mkdir -p src/config/configs/NEUTRONRCF435AIO
+          cp "$BASE" src/config/configs/NEUTRONRCF435AIO/config.h
+          sed -i '/PREINIT\|SPI1_\|SPI2_\|SPI3_\|GYRO_1_\|MAX7456_SPI/d' src/config/configs/NEUTRONRCF435AIO/config.h
+          cat << 'EOF' >> src/config/configs/NEUTRONRCF435AIO/config.h
           #define USE_ACCGYRO_BMI160
           #define SPI1_SCK_PIN PA5
           #define SPI1_SDI_PIN PA6
@@ -161,7 +168,7 @@ jobs:
           #define MAX7456_SPI_CS_PIN PC14
           #define MAX7456_SPI_INSTANCE SPI3
           EOF
-          make CONFIG=DAKEFPVF435HD
+          make CONFIG=NEUTRONRCF435AIO
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
