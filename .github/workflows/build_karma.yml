@@ -143,6 +143,7 @@ jobs:
         run: |
           make configs
           cp -r src/config/configs/DAKE/DAKEFPVF435HD src/config/configs/
+          sed -i '/PREINIT/d' src/config/configs/DAKEFPVF435HD/config.h
           sed -i 's/#define USE_ACC/#define USE_ACCGYRO_BMI160\n#define USE_ACC/' src/config/configs/DAKEFPVF435HD/config.h
           make CONFIG=DAKEFPVF435HD
       - name: Upload HEX
