@@ -8,7 +8,7 @@ jobs:
       - name: Install ARM Toolchain
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi make git python3 curl
       - name: Compile Firmware
-        run: make AT32F435G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI323 -DUSE_ACC_SPI_BMI323 -DUSE_GYRO_SPI_BMI323 -DUSE_MAX7456 -DUSE_BARO_DPS310"
+        run: make AT32F435G GCC_REQUIRED_VERSION=14.2.1 EXTRA_FLAGS="-DUSE_ACCGYRO_BMI323 -DUSE_ACC_SPI_BMI323 -DUSE_GYRO_SPI_BMI323 -DUSE_MAX7456 -DUSE_BARO_DPS310"
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
