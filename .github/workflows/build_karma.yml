@@ -139,10 +139,12 @@ jobs:
           """
           open("src/main/drivers/accgyro/accgyro_spi_bmi160.c", "w").write(code)
           '
-      - name: Compile Betaflight 4.5.1 for AIRBOTSUPERF4V2
+      - name: Compile Betaflight 4.5.1 for DAKEFPVF435HD
         run: |
           make configs
-          make CONFIG=AIRBOTSUPERF4V2
+          cp src/config/configs/DAKE/DAKEFPVF435HD/config.h src/config/configs/DAKEFPVF435HD.h 2>/dev/null || true
+          sed -i 's/#define USE_ACC/#define USE_ACCGYRO_BMI160\n#define USE_ACC/' src/config/configs/DAKE/DAKEFPVF435HD/config.h
+          make CONFIG=DAKEFPVF435HD
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
