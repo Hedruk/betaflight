@@ -1,0 +1,24 @@
+name: Build KARMAF435V1G
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi make git python3
+      - name: Add Board Config
+        run: |
+          git clone https://github.com config_repo
+          mkdir -p src/config/configs
+          cp -r config_repo/configs/KARMAF435V1G src/config/configs/
+      - name: Compile Firmware
+        run: |
+          make TARGET=KARMAF435V1G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI323 -DUSE_ACC_SPI_BMI323 -DUSE_GYRO_SPI_BMI323"
+      - name: Upload HEX
+        uses: actions/upload-artifact@v4
+        with:
+          name: KARMAF435V1G-firmware
+          path: obj/*.hex
