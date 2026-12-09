@@ -9,11 +9,36 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y make git python3 curl bzip2 xz-utils
       - name: Install Official ARM SDK
         run: make arm_sdk_install
+      - name: Patch BMI423 Driver for BMI323
+        run: |
+          python3 -c '
+          p = "src/main/drivers/accgyro/accgyro_spi_bmi423.c"
+          s = open(p).read()
+          reps = [
+              ("#define BMI423_CHIP_ID 0xAB", "#define BMI423_CHIP_ID 0x43"),
+              ("#define BMI423_READ_DUMMY_BYTES 2", "#define BMI423_READ_DUMMY_BYTES 1"),
+              ("BMI423_REG_ACC_CONF = 0x26", "BMI423_REG_ACC_CONF = 0x20"),
+              ("BMI423_REG_GYR_CONF = 0x27", "BMI423_REG_GYR_CONF = 0x21"),
+              ("BMI423_REG_IO_INT_CTRL = 0x33", "BMI423_REG_IO_INT_CTRL = 0x38"),
+              ("BMI423_REG_INT_CONF = 0x34", "BMI423_REG_INT_CONF = 0x39"),
+              ("BMI423_REG_INT_MAP_HW = 0x35", "BMI423_REG_INT_MAP_HW = 0x3B"),
+              ("BMI423_REG_LEG_ACC_DATA_X = 0x56", "BMI423_REG_LEG_ACC_DATA_X = 0x03"),
+              ("BMI423_REG_LEG_GYR_DATA_X = 0x59", "BMI423_REG_LEG_GYR_DATA_X = 0x06"),
+              ("BMI423_VAL_ACC_CONF = 0xE03B", "BMI423_VAL_ACC_CONF = 0x403B"),
+              ("BMI423_VAL_GYR_CONF_BASE = 0xE04E", "BMI423_VAL_GYR_CONF_BASE = 0x404E"),
+              ("BMI423_VAL_INT_MAP_HW = 0x0004", "BMI423_VAL_INT_MAP_HW = 0x0400"),
+              ("bmi423RegisterWrite(dev, BMI423_REG_LEGACY_CONF, BMI423_VAL_LEGACY_CONF, 1);", ""),
+              ("bmi423RegisterWrite(dev, BMI423_REG_FILTER_CONF, filterConfig, 1);", "")
+          ]
+          for a, b in reps:
+              assert a in s, f"Not found: {a}"
+              s = s.replace(a, b)
+          open(p, "w").write(s)
+          '
       - name: Compile Firmware
-        run: make AT32F435G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI323"
+        run: make AT32F435G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI423"
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
-
