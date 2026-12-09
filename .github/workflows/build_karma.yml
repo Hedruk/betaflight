@@ -143,15 +143,13 @@ jobs:
           """
           open("src/main/drivers/accgyro/accgyro_spi_bmi160.c", "w").write(code)
           '
-      - name: Compile Betaflight 4.5.1 for NEUTRONRCF435AIO
+      - name: Compile Betaflight 4.5.1 for DAKEFPVF435HD Clean SPI
         run: |
           make configs
-          BASE=$(find src/config/configs -name "config.h" | grep -i "NEUTRONRCF435" | head -n 1)
-          echo "Using base: $BASE"
-          mkdir -p src/config/configs/NEUTRONRCF435AIO
-          cp "$BASE" src/config/configs/NEUTRONRCF435AIO/config.h
-          sed -i '/PREINIT\|SPI1_\|SPI2_\|SPI3_\|GYRO_1_\|MAX7456_SPI/d' src/config/configs/NEUTRONRCF435AIO/config.h
-          cat << 'EOF' >> src/config/configs/NEUTRONRCF435AIO/config.h
+          cp -r src/config/configs/DAKE/DAKEFPVF435HD src/config/configs/
+          sed -i '/PREINIT\|SPI1_\|SPI2_\|SPI3_\|GYRO_1_\|MAX7456_SPI/d' src/config/configs/DAKEFPVF435HD/config.h
+          sed -i 's/\bPA4\b/NONE/g; s/\bPA5\b/NONE/g; s/\bPA6\b/NONE/g; s/\bPA7\b/NONE/g; s/\bPC14\b/NONE/g; s/\bPC4\b/NONE/g' src/config/configs/DAKEFPVF435HD/config.h
+          cat << 'EOF' >> src/config/configs/DAKEFPVF435HD/config.h
           #define USE_ACCGYRO_BMI160
           #define SPI1_SCK_PIN PA5
           #define SPI1_SDI_PIN PA6
@@ -168,9 +166,10 @@ jobs:
           #define MAX7456_SPI_CS_PIN PC14
           #define MAX7456_SPI_INSTANCE SPI3
           EOF
-          make CONFIG=NEUTRONRCF435AIO
+          make CONFIG=DAKEFPVF435HD
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
+
