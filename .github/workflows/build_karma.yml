@@ -139,9 +139,10 @@ jobs:
           open("src/main/drivers/accgyro/accgyro_spi_bmi160.c", "w").write(code)
           '
       - name: Compile Stable Betaflight 4.5.1
-        run: make AT32F435G EXTRA_FLAGS="-DUSE_ACCGYRO_BMI160 -DUSE_MAX7456 -DUSE_BARO_DPS310 -DUSE_SDCARD -DUSE_SDCARD_SPI"
+        run: make AT32F435G
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
+
