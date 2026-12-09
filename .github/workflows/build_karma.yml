@@ -142,7 +142,7 @@ jobs:
       - name: Compile Betaflight 4.5.1 for AIRBOTSUPERF4V2
         run: |
           make configs
-          make AIRBOTSUPERF4V2
+          make CONFIG=AIRBOTSUPERF4V2
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
