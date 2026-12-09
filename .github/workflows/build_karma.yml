@@ -143,11 +143,11 @@ jobs:
           """
           open("src/main/drivers/accgyro/accgyro_spi_bmi160.c", "w").write(code)
           '
-      - name: Compile Betaflight 4.5.1 for DAKEFPVF435HD
+      - name: Compile Betaflight 4.5.1 Keeping DMA_OPT
         run: |
           make configs
           cp -r src/config/configs/DAKE/DAKEFPVF435HD src/config/configs/
-          sed -i '/PREINIT\|SPI1_\|SPI2_\|SPI3_\|GYRO_1_\|MAX7456_SPI/d' src/config/configs/DAKEFPVF435HD/config.h
+          sed -i '/PREINIT\|SCK_PIN\|SDI_PIN\|SDO_PIN\|GYRO_1_\|MAX7456_SPI/d' src/config/configs/DAKEFPVF435HD/config.h
           cat << 'EOF' >> src/config/configs/DAKEFPVF435HD/config.h
           #define USE_ACCGYRO_BMI160
           #define SPI1_SCK_PIN PA5
