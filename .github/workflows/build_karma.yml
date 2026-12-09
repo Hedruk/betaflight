@@ -139,11 +139,12 @@ jobs:
           """
           open("src/main/drivers/accgyro/accgyro_spi_bmi160.c", "w").write(code)
           '
-      - name: Compile Stable Betaflight 4.5.1
-        run: make AT32F435G 2>&1 | tee build.log || (grep -i -C 4 "error:" build.log && exit 1)
+      - name: Compile Betaflight 4.5.1 for AIRBOTSUPERF4V2
+        run: |
+          make configs
+          make AIRBOTSUPERF4V2
       - name: Upload HEX
         uses: actions/upload-artifact@v4
         with:
           name: KARMAF435V1G-firmware
           path: "**/*.hex"
-
